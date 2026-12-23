@@ -1,0 +1,16 @@
+
+what is debian 
+Debian is a free, open-source Linux distribution known for its stability and massive software repository
+
+Why choose Debian?
+Debian is chosen for its stability, low resource overhead, and conservative update model—suitable for long-running production workloads or as a guest VM 
+
+Basic differences between Debian and Rocky/CentOS
+
+Dimension	Debian	Rocky/CentOS
+Package format	.deb + apt	.rpm + dnf/yum
+Security module	AppArmor enabled by default 	SELinux enabled by default 
+Firewall tool	UFW	firewalld
+Release model	Stable release approximately every 2 years	RHEL-aligned, long lifecycle
+Positioning	General-purpose, stability-focused	Enterprise, RHEL compatibility-focused
+

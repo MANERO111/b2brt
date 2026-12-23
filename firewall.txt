@@ -1,0 +1,82 @@
+┌──────────────────────────────────────────────────────────────┐
+│                    NETWORK TRAFFIC                           │
+│         (incoming packets / outgoing packets)                │
+└──────────────────────────┬───────────────────────────────────┘
+                           │
+                           ▼
+              ┌────────────────────────┐
+              │      FIREWALL          │
+              │  (kernel netfilter:    │
+              │   iptables / nftables) │
+              │                        │
+              │  Checks each packet    │
+              │  against RULES:        │
+              │   • allow / deny / drop│
+              │   • by IP              │
+              │   • by port            │
+              │   • by protocol        │
+              │   • by connection state│
+              └───────────┬────────────┘
+                          │
+              ┌───────────┴───────────┐
+              ▼                       ▼
+        ┌──────────┐            ┌──────────┐
+        │ ALLOWED  │            │ BLOCKED  │
+        │ → reaches│            │ → dropped│
+        │  service │            │  silently│
+        └──────────┘            └──────────┘
+
+ What Is a Firewall?
+A barrier that filters network traffic based on rules. It sits between the network and your services and decides what is allowed in or out.
+
+Can filter inbound and outbound traffic
+
+Can filter by IP, port, protocol, connection state
+
+Stateful: remembers connections you initiated, so return traffic is allowed automatically
+
+Can allow, deny, or drop (drop = silently discard, deny = send rejection)
+
+What Is UFW?
+UFW = Uncomplicated Firewall — a command-line front-end for managing the real firewall (iptables/nftables) on Linux.
+
+The real firewall is the kernel's netfilter system. UFW just makes rule management simple.
+What a Firewall Can Do — Examples
+Capability	Example
+Block all incoming except SSH	Default deny incoming; allow port 22 only
+Allow only one IP to a service	Only 10.0.0.5 can reach MySQL port 3306
+Allow return traffic (stateful)	Outgoing connection allowed; replies automatically accepted
+Block outbound to malicious IP	Restrict your server from connecting out
+Rate-limit brute force	Limit SSH connection attempts per IP
+Block a port	Deny telnet port 23
+
+# Defaults (safe baseline)
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+
+# ⚠️ ALWAYS allow SSH BEFORE enabling on a remote server
+sudo ufw allow ssh              # or: allow 22/tcp
+
+# Allow services
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw allow 'Nginx Full'
+
+# Allow only from one IP
+sudo ufw allow from 10.0.0.5 to any port 3306 proto tcp
+
+# Deny a port
+sudo ufw deny 23/tcp
+
+# Rate-limit SSH (anti brute-force)
+sudo ufw limit ssh
+
+# Enable / disable
+sudo ufw enable
+sudo ufw disable
+
+# Check status
+sudo ufw status verbose
+sudo ufw status numbered
+sudo ufw delete 3               # delete rule #3
+

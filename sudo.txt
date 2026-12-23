@@ -1,0 +1,34 @@
+Sudo is a command-line utility that lets a permitted user run programs with the security privileges of another user, by default the superuser (root).
+
+What is sudo and why is it important?
+sudo lets an ordinary user run commands as root (or another user) after a policy check and authentication. It's important because it avoids sharing the root password, gives controlled privilege escalation, and logs who ran what — providing accountability and auditability.
+
+passwd_tries=3	Limits the user to 3 password attempts before sudo exits (the default).
+badpass_message="Mensaje de error personalizado"	Shows a custom message instead of the default "Sorry, try again" on a wrong password.
+logfile="/var/log/sudo/sudo_config"	Writes sudo event logs to that file (in addition to or instead of syslog).
+log_input, log_output	Records all stdin and stdout of every sudo command via a pseudo-tty.
+iolog_dir="/var/log/sudo"	Stores those I/O session logs in /var/log/sudo (default is /var/log/sudo-io).
+requiretty	sudo only works from a real terminal session, blocking use from cron, CGI, or other non-interactive contexts.
+secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin"	Sets the PATH for sudo-invoked commands, preventing PATH-based attacks and ensuring commands resolve from trusted directories.
+
+
+password policy 
+
+
+minlen=10 ➤ The minimum characters a password must contain.
+
+ucredit=-1 ➤ The password must contain at least one capital letter. We must write it with a - sign, as this is how it knows that it refers to minimum characters; if we put a + sign it will refer to maximum characters.
+
+dcredit=-1 ➤ The password must contain at least one digit.
+
+lcredit=-1 ➤ The password must contain at least one lowercase letter.
+
+maxrepeat=3 ➤ The password cannot have the same character repeated three consecutive times.
+
+reject_username ➤ The password cannot contain the username within itself.
+
+difok=7 ➤ The password must contain at least seven different characters from the last password used.
+
+enforce_for_root ➤ We will implement this password policy for root.
+
+

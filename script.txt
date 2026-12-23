@@ -1,0 +1,11 @@
+#!/bin/bash is a shebang (hashbang) that tells the operating system (kernel) to use the Bash interpreter at /bin/bash to execute the script.
+and this only work if we run the script like this ./script.sh , if we force sh ./srript.sh even if there is shebang the script will be forced to run in sh so shebang became relevent and if we did not do it 
+
+./script.sh without shebang the kernel will check the first bytes he will not find shebang or elf magic (not a binary ) and it will return a ENOEXEC (exec format error) and fallback to /bin/sh if the script has a bash syntax the script will fail
+
+uname -a prints all available system information — kernel name, hostname, kernel release, kernel version, machine hardware, processor type, hardware platform, and operating system
+
+the file /proc/cpuinfo, which gives us information about the CPU: its type, brand, model, performance, etc
+we will use grep "physical id" /proc/cpuinfo | wc -l with the grep command looking inside the file for "physical id" and with wc -l to count the lines of the grep output.
+
+

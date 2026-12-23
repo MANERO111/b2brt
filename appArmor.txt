@@ -1,0 +1,33 @@
+AppArmor is Linux Security Module (LSM) implementations that provide Mandatory Access Control (MAC): they use
+per-application profiles/policies to restrict what a process can do (which files it can access, which network
+ports it can use, etc.)
+
+When a process attempts an operation (such as opening a file), the kernel intercepts the request at a
+predefined LSM hook point, looks up the AppArmor profile for that process, and compares the requested
+permissions against the rules in the profile—allowing or denying accordingly. Rules that are not explicitly
+allowed are denied by default.
+
+so each program has a profile in apparmor so when the kernel intercepts the request and look up app armor
+profile that belong to that process and check if that requested permission is authorized in the rules in the
+profile or not (if there is no rule about that permission the permission will be denied by default ) 
+
+Profiles are stored in the /etc/apparmor.d/ directory.
+For example, the profile for /usr/bin/ping is named bin.ping (actually /etc/apparmor.d/bin.ping). Profiles are
+compiled by apparmor_parser and loaded into the kernel.
+
+Modes are defined in the profile file (via the flags= field), or switched using command-line tools (aa-complain / aa-enforce)
+
+Mode	Behavior
+Enforce	Violations are blocked and logged
+Complain	Violations are only logged, not blocked (for debugging/developing profiles)
+
+What It Restricts
+AppArmor can confine the following aspects of a program:
+
+File access: which files/directories can be read, written, or executed
+
+Network: whether network access is allowed, and to which protocols/ports/domains
+
+Capabilities: prevents a process from obtaining high-privilege capabilities
+
+Inter-process communication: restricts communication with other processes

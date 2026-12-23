@@ -1,0 +1,67 @@
+┌─────────────────────────────────────────────────────────────────┐
+│  CLIENT                                              SERVER    │
+└─────────────────────────────────────────────────────────────────┘
+
+[1] TCP CONNECT  (PLAINTEXT)
+    Client ─────────────── TCP :22 ───────────────► Server
+
+[2] VERSION & ALGORITHM NEGOTIATION  (PLAINTEXT)
+    Client ◄────────────► Server
+    • SSH version strings (both must be SSH-2)
+    • Negotiate: DH group, cipher, MAC, compression
+
+[3] DIFFIE-HELLMAN KEY EXCHANGE  (PLAINTEXT values, safe to expose)
+    Client ──── e = g^x mod p ─────────────────────► Server
+    Client ◄─── f = g^y mod p ───────────────────── Server
+    Client ◄─── signature over exchange hash H ──── Server
+                (signed with server's HOST KEY)
+
+    • Both compute shared secret: K = g^(xy) mod p
+    • Client shows server HOST KEY FINGERPRINT → you verify
+      (saved to ~/.ssh/known_hosts on first connect)
+    • Eavesdropper sees e, f, H, signature — CANNOT compute K
+      (discrete log problem)
+
+[4] KEY DERIVATION  (local on both machines, not on wire)
+    K + H + session_id ──► KDF ──► separate keys:
+        • C→S encryption key     • S→C encryption key
+        • C→S MAC key            • S→C MAC key
+        • IVs per direction
+
+    ══════════ ENCRYPTED CHANNEL NOW ACTIVE ══════════
+    (everything below is encrypted + integrity-checked)
+
+[5] USER AUTHENTICATION  (INSIDE encrypted channel)
+
+    Method A — PASSWORD:
+      Server ─── "password?" ──────────────────────► Client
+      Client ─── password (encrypted) ─────────────► Server
+      Server checks /etc/shadow
+      ✗ Your public key: never generated, sent, or stored
+
+    Method B — PUBLIC KEY:
+      (pre-setup: your .pub already in server's authorized_keys)
+      Client ─── "auth with key id X" ─────────────► Server
+      Server ─── random challenge ─────────────────► Client
+      Client ─── signature(challenge, private key) ► Server
+      Server verifies with public key from authorized_keys
+      ✗ Private key NEVER leaves your machine
+      ✗ Public key NOT transmitted during login (already stored)
+
+[6] SESSION / SERVICE REQUEST  (encrypted)
+    Client ─── "shell / exec / port-forward" ──────► Server
+    Client ◄── channel opened ───────────────────── Server
+
+[7] DATA TRANSFER  (encrypted + MAC/AEAD)
+    Client ════ encrypted packets ═════════════════► Server
+    Client ◄═══ encrypted packets ═════════════════ Server
+
+[8] REKEYING  (periodic, after time/byte limit)
+    Repeat [3]–[4] → fresh session keys
+
+
+Packet Format (simplified)
+┌──────────┬──────────┬─────────────┬──────────┬─────────┐
+│ Length   │ Padding  │  Payload    │ Padding  │  MAC    │
+│ (4 byte) │ Length   │ (encrypted) │ (random) │ (auth)  │
+└──────────┴──────────┴─────────────┴──────────┴─────────┘
