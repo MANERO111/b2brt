@@ -1,3 +1,4 @@
+A virtual machine (VM) is a software-based computer that runs inside a physical machine (the host) and acts like an independent PC or server, complete with its own operating system and virtualized CPU, memory, storage, and networking.
 
 what is debian 
 Debian is a free, open-source Linux distribution known for its stability and massive software repository

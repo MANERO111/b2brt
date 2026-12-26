@@ -1,0 +1,44 @@
+┌─────────────────────────────────────────────────────────────────┐
+│            POWER ON → LOGIN  (Physical PC or VM)               │
+└─────────────────────────────────────────────────────────────────┘
+
+[1] POWER / HYPERVISOR START
+    Physical: PSU powers up, CPU resets
+    VM:       Hypervisor allocates vCPU/RAM/disk, starts VM
+
+[2] FIRMWARE (BIOS/UEFI)
+    Physical: POST (test RAM/CPU/devices) → init devices
+    VM:       Virtual firmware runs (no real POST)
+    → Selects boot device per boot order
+
+[3] BOOTLOADER (GRUB)
+    Loads KERNEL + INITRAMFS into RAM
+
+[4] KERNEL STARTS
+    Sets up memory, CPU scheduling, drivers
+    Unpacks initramfs (cpio archive) into a tmpfs in RAM
+    Execs /init from initramfs as TEMPORARY PID 1
+
+[5] INITRAMFS RUNS  (/init, temp PID 1)  ← runs on TEMPORARY root (RAM)
+    • Loads needed kernel modules
+    • Unlocks LUKS if needed:
+        cryptsetup luksOpen /dev/sdaX cryptroot
+        → prompts YOU for passphrase (or reads keyfile)
+        → creates /dev/mapper/cryptroot
+    • Assembles LVM / RAID if needed:
+        vgchange -ay        (activate volume groups)
+        mdadm --assemble    (bring RAID arrays online)
+        → logical volumes appear as /dev/mapper/vg-root etc.
+    • Mounts the REAL root filesystem (your actual Debian root on disk)
+    • switch_root / pivot_root:
+        → moves system to real root
+        → deletes initramfs contents
+        → execs /sbin/init (systemd) as NEW PID 1
+
+[6] SYSTEMD STARTS  (real PID 1)
+    Starts services in parallel: mounts, udev, networking,
+    display manager / getty
+
+[7] LOGIN PROMPT
+    graphical.target → display manager
+    or multi-user.target → getty text login
